@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Basketball Tournament System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+body{font-family:tahoma;background:#f0f2f5;margin:0;padding:20px;}
+.main-container{
+display:flex;
+gap:20px;
+align-items:stretch;   /* ให้ความสูงซ้ายขวาเท่ากัน */
+}
+
+.left-panel{
+flex:2;
+}
+
+.right-panel{
+flex:1;
+background:#fff;
+padding:10px;
+border-radius:8px;
+box-shadow:0 0 5px rgba(0,0,0,0.1);
+
+overflow-y:auto;   /* เลื่อนเฉพาะด้านขวา */
+}
+
+/* มือถือ */
+@media (max-width:768px){
+
+.main-container{
+flex-direction:column;
+}
+
+.left-panel{
+width:100%;
+}
+
+.right-panel{
+width:100%;
+}
+
+}
+.main-container{display:flex;gap:20px;justify-content:center;align-items:flex-start;max-width:1400px;margin:auto;}
+.left-panel,.right-panel{background:white;padding:20px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,0.1);}
+.left-panel{width:750px;}
+.right-panel{width:500px;}
+.header-banner{text-align:center;background:white;padding:15px;border-radius:10px;margin-bottom:20px;border:1px solid #ddd;}
+table{width:100%;border-collapse:collapse;margin-bottom:20px;table-layout:fixed;}
+th{padding:10px;border:1px solid #64748b;color:white;font-size:13px;}
+td{padding:6px;border:1px solid #cbd5e1;text-align:center;font-size:13px;}
+.th-team{background:#64748b;width:120px;}
+.th-point{background:#3b82f6;}
+.th-total{background:#22c55e;width:60px;}
+.th-score{background:#84cc16;}
+.th-all{background:#4d7c0f;width:60px;}
+.th-round{background:#cbd5e1;color:#333;}
+.round-col{background:#f8fafc;font-weight:bold;width:40px;border-right:2px solid #64748b!important;}
+.score-input{width:45px;height:25px;text-align:center;font-weight:bold;border:1px solid #94a3b8;border-radius:4px;}
+.team-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;background:#eff6ff;padding:15px;border-radius:10px;border:2px solid #3b82f6;}
+.team-inputs input{padding:8px;text-align:center;font-weight:bold;border:1px solid #cbd5e1;border-radius:6px;}
+.btn-group{display:flex;gap:10px;}
+.btn{flex:1;padding:12px;border:none;border-radius:8px;color:white;font-weight:bold;cursor:pointer;}
+.btn-save{background:#10b981;}
+.btn-reset{background:#ef4444;}
+.finals-section{background:#1e293b;color:white;padding:15px;border-radius:10px;margin-bottom:20px;}
+.final-row{display:flex;align-items:center;background:white;color:#333;margin:8px 0;padding:10px;border-radius:6px;border-left:10px solid;}
+.gold{border-left-color:#fbbf24;}
+.silver{border-left-color:#94a3b8;}
+.bronze{border-left-color:#f97316;}
+.final-vs{flex:1;text-align:center;font-weight:bold;font-size:15px;display:flex;justify-content:center;align-items:center;gap:10px;}
+.final-score-input{width:50px;height:28px;text-align:center;font-weight:bold;border:2px solid #333;border-radius:4px;}
+
+.final-winner{background-color:#fef9c3!important;color:#000;border-radius:4px;padding:2px 8px;}
+.final-winner::after{content:" 🏀";}
+.match-winner{background:#fef9c3!important;font-weight:bold;}
+.match-winner::after{content:" 🏀";}
+.final-vs{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+gap:10px;
+}
+
+.final-vs span{
+width:140px;
+text-align:center;
+font-weight:bold;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+}
+.main-container{
+display:flex;
+gap:20px;
+align-items:flex-start;
+}
+
+.left-panel{
+flex:2;
+}
+
+.right-panel{
+flex:1;
+background:#fff;
+padding:10px;
+border-radius:8px;
+box-shadow:0 0 5px rgba(0,0,0,0.1);
+}
+
+.team-wrap{
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:10px;
+}
+
+.team{
+background:#f3f4f6;
+border-radius:16px;
+padding:10px;
+}
+
+.team-head{
+display:flex;
+justify-content:space-between;
+font-weight:bold;
+cursor:pointer;
+margin-bottom:6px;
+}
+
+.slot-badge{
+background:#22c55e;
+color:white;
+padding:2px 6px;
+border-radius:6px;
+font-size:12px;
+margin-left:5px;
+}
+
+.member{
+padding:8px;
+border-radius:10px;
+margin-bottom:5px;
+cursor:pointer;
+background:#e5e7eb;
+}
+
+.member.active{
+background:#34d399;
+}
+
+/* popup */
+.popup{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:white;
+padding:15px;
+border-radius:20px 20px 0 0;
+display:none;
+box-shadow:0 -5px 20px rgba(0,0,0,.2);
+}
+
+</style>
+</head>
+
+<body>
+<div id="capture-area">
+
+<div class="header-banner">
+<h2 style="margin:0;">🏀 บันทึกคะแนนบาสเก็ตบอล 6 ทีม 🏀</h2>
+<div style="margin-top:8px;font-weight:bold;">
+📅 วันที่แข่งขัน :
+<input type="date" id="match_date" style="padding:4px;border-radius:5px;border:1px solid #ccc;">
+</div>
+
+
+<div class="main-container">
+
+<div class="left-panel">
+
+
+
+<div class="finals-section">
+<div style="text-align:center;color:#facc15;font-weight:bold;margin-bottom:5px;">🏆 FINALS</div>
+
+<div class="final-row gold">
+<div style="width:90px;font-weight:bold;">🥇 ชิงที่ 1:</div>
+<div class="final-vs">
+<span id="f1h_name">-</span>
+<input type="number" id="f1h_score" class="final-score-input" oninput="updateFinals()">
+<span>VS</span>
+<input type="number" id="f1g_score" class="final-score-input" oninput="updateFinals()">
+<span id="f1g_name">-</span>
+</div>
+</div>
+
+<div class="final-row silver">
+<div style="width:90px;font-weight:bold;">🥉 ชิงที่ 3:</div>
+<div class="final-vs">
+<span id="f3h_name">-</span>
+<input type="number" id="f3h_score" class="final-score-input" oninput="updateFinals()">
+<span>VS</span>
+<input type="number" id="f3g_score" class="final-score-input" oninput="updateFinals()">
+<span id="f3g_name">-</span>
+</div>
+</div>
+
+<div class="final-row bronze">
+<div style="width:90px;font-weight:bold;">🏅 ชิงที่ 5:</div>
+<div class="final-vs">
+<span id="f5h_name">-</span>
+<input type="number" id="f5h_score" class="final-score-input" oninput="updateFinals()">
+<span>VS</span>
+<input type="number" id="f5g_score" class="final-score-input" oninput="updateFinals()">
+<span id="f5g_name">-</span>
+</div>
+</div>
+</div>
+
+<table>
+<thead>
+<tr class="th-round">
+<th style="width:40px;">รอบ</th>
+<th>ทีมเหย้า</th>
+<th style="width:30px;"></th>
+<th>ทีมเยือน</th>
+<th style="width:130px;">คะแนน</th>
+</tr>
+</thead>
+<tbody id="matchBody"></tbody>
+</table>
+
+
+<!-- สรุปคะแนน -->
+<h3 style="text-align:center;">📊 สรุปคะแนน</h3>
+
+<table>
+<thead>
+<tr>
+<th class="th-team">TEAM</th>
+<th colspan="5" class="th-point">Point</th>
+<th class="th-total">Total</th>
+</tr>
+</thead>
+<tbody id="pointBody"></tbody>
+</table>
+
+<table>
+<thead>
+<tr>
+<th class="th-team">TEAM</th>
+<th colspan="5" class="th-score">Score</th>
+<th class="th-all">ALL</th>
+</tr>
+</thead>
+<tbody id="scoreBody"></tbody>
+</table>
+
+
+
+
+<!-- ปุ่มซ่อนเช็กชื่อผู้เล่น -->
+
+<div id="openEye" style="text-align:right;display:none;">
+<span onclick="togglePlayers()" style="cursor:pointer;font-size:18px">🙈</span>
+</div>
+
+<div id="playerBox">
+
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3 style="text-align:center;">📋 เช็กชื่อผู้เล่น</h3>
+
+<div>
+<span onclick="togglePlayers()" style="cursor:pointer;font-size:18px">🙈</span>
+<span id="editBtn" onclick="editPlayers()" style="cursor:pointer;font-size:18px;display:none">✏️</span>
+</div>
+</div>
+
+<textarea id="playerInput" placeholder="วาง Team จาก LINE"></textarea>
+<br><br>
+<button onclick="parseTeams()">แยกทีม</button>
+
+<div class="team-wrap" id="teams"></div>
+
+<!-- popup เลือก Team -->
+<div id="slotPopup" class="popup"></div>
+
+<div id="attendance"></div>
+
+<div class="btn-group">
+<button class="btn btn-save" onclick="exportImage()">📸 บันทึกเป็นรูปภาพ</button>
+<button class="btn btn-reset" onclick="resetData()">🗑️ ล้างข้อมูล</button>
+</div>
+
+<style id="mobileLayout1">
+#attendance{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:10px;
+}
+
+.player{
+  flex:1 1 calc(50% - 10px); /* มือถือ 2 ช่องต่อแถว */
+  height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start; /* ชิดซ้าย */
+  padding-left:10px; /* เว้นขอบซ้ายเล็กน้อย */
+  font-size:18px;
+  font-weight:bold;
+  border-radius:10px;
+  border:1px solid #ccc;
+  background:#f5f5f5;
+  cursor:pointer;
+}
+
+/* Tablet */
+@media (min-width:600px){
+  .player{
+    flex:1 1 calc(33.33% - 10px);
+  }
+}
+
+/* Desktop */
+@media (min-width:900px){
+  .player{
+    flex:1 1 calc(25% - 10px);
+  }
+
+/* เมื่อเช็กชื่อ */
+.player.checked{
+  background:#4CAF50;
+  color:white;
+  border-color:#4CAF50;
+}
+</style>
+
+<div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+
+
+</div>
+<script>
+
+const matchData=[
+{r:1,h:0,g:1,c:'#e0f2fe'},
+{r:1,h:2,g:3,c:'#f0fdf4'},
+{r:1,h:4,g:5,c:'#fefce8'},
+{r:1,h:0,g:2,c:'#fff1f2'},
+{r:1,h:1,g:4,c:'#f1f5f9'},
+{r:1,h:3,g:5,c:'#fef9c3'},
+{r:2,h:2,g:4,c:'#ffedd5'},
+{r:2,h:0,g:3,c:'#f5f3ff'},
+{r:2,h:1,g:5,c:'#f8fafc'},
+{r:2,h:0,g:4,c:'#fff7ed'},
+{r:2,h:2,g:5,c:'#ecfeff'},
+{r:2,h:1,g:3,c:'#fef9c3'},
+{r:3,h:0,g:5,c:'#fdf4ff'},
+{r:3,h:3,g:4,c:'#f0fdf4'},
+{r:3,h:1,g:2,c:'#faf5ff'}
+];
+
+function getPlayers(){
+let text=document.getElementById("playerInput").value;
+let lines=text.split("\n");
+let players=[];
+
+lines.forEach(name=>{
+name=name.trim();
+name=name.replace(/^[\d\.\)\-\s]+/, "");
+
+if(name!="" && !name.includes("Squad")){
+players.push(name);
+}
+});
+
+return players;
+}
+
+
+<!-- ซ่อนกล่องรายชื่อผู้เล่น -->
+function togglePlayers(){
+
+let box=document.getElementById("playerBox");
+let openBtn=document.getElementById("openEye");
+
+if(box.style.display==="none"){
+box.style.display="block";
+openBtn.style.display="none";
+}else{
+box.style.display="none";
+openBtn.style.display="block";
+}
+
+}
+
+let DATA = []
+
+/* 🔥 แยกทีม */
+function parseTeams(){
+localStorage.removeItem("teamSlot") // 🔥 สำคัญ
+
+
+let text=document.getElementById("playerInput").value.split("\n");
+
+let teams={}
+let currentTeam=""
+
+text.forEach(line=>{
+
+line=line.trim()
+if(line==="") return
+
+if(line.toLowerCase().startsWith("team")){
+currentTeam=line
+teams[currentTeam]=[]
+}else{
+if(currentTeam!==""){
+teams[currentTeam].push(line.replace(/^\d+\./,""))
+}
+}
+
+})
+
+/* 🔥 แปลงเป็น DATA */
+DATA = Object.keys(teams).map(t=>({
+name: teams[t][0] || t,
+members: teams[t],
+check:{},
+slot:null
+}))
+
+DATA.forEach(t => t.slot = null)
+
+render()
+updateAll()
+
+}
+
+/* 🔥 render UI */
+function render(){
+
+let html=""
+
+DATA.forEach((t,i)=>{
+
+html+=`
+<div class="team">
+
+<div class="team-head"
+onmousedown="startHoldTeam(${i})"
+onmouseup="cancelHold()"
+ontouchstart="startHoldTeam(${i})"
+ontouchend="cancelHold()">
+
+<div>
+${t.name}
+${t.slot ? `<span class="slot-badge">Team ${t.slot}</span>` : ""}
+</div>
+
+<div>มา : ${countTeam(i)}</div>
+</div>
+`
+
+t.members.forEach(m=>{
+html+=`
+<div class="member ${t.check[m]?'active':''}"
+onclick="toggleMember(${i},'${m}')">
+${m}
+</div>
+`
+})
+
+html+=`</div>`
+})
+
+document.getElementById("teams").innerHTML = html
+}
+
+/* 🔥 กดเช็กชื่อ */
+function toggleMember(i,m){
+DATA[i].check[m] = !DATA[i].check[m]
+saveCheck()
+saveAll() 
+render()
+}
+
+function saveAll(){
+localStorage.setItem("fullData", JSON.stringify({
+DATA: DATA
+}))
+}
+
+
+function saveCheck(){
+localStorage.setItem("checkData", JSON.stringify(DATA))
+
+}
+
+window.onload = function(){
+
+let saved = localStorage.getItem("fullData")
+
+if(saved){
+let data = JSON.parse(saved)
+DATA = data.DATA || []
+}
+
+// 🔥 ถ้าไม่มี → default
+if(!DATA || DATA.length === 0){
+DATA = [
+{name:"Team 1", members:[], check:{}, slot:null},
+{name:"Team 2", members:[], check:{}, slot:null},
+{name:"Team 3", members:[], check:{}, slot:null},
+{name:"Team 4", members:[], check:{}, slot:null},
+{name:"Team 5", members:[], check:{}, slot:null},
+{name:"Team 6", members:[], check:{}, slot:null},
+]
+}
+
+createStaticRows()
+loadData()
+render()
+updateAll()
+
+}
+/* 🔥 นับจำนวน */
+function countTeam(i){
+return DATA[i].members.filter(m=>DATA[i].check[m]).length
+}
+
+/* =========================
+   🔥 HOLD FUNCTION (สำคัญ)
+========================= */
+
+let holdTimer=null
+
+function startHoldTeam(i){
+holdTimer=setTimeout(()=>{
+showSlotPopup(i)
+},600) // ⏱ 0.6 วิ
+}
+
+function cancelHold(){
+clearTimeout(holdTimer)
+}
+
+/* 🔥 popup เลือกทีม */
+function showSlotPopup(teamIndex){
+
+let used = DATA.map(t=>t.slot)
+
+let html = `<b>ตั้งทีมนี้เป็น</b><br><br>`
+
+for(let s=1;s<=6;s++){
+if(!used.includes(s)){
+html+=`
+<div style="padding:10px;background:#3b82f6;color:white;margin:5px;border-radius:10px;cursor:pointer"
+onclick="setSlot(${teamIndex},${s})">
+Team ${s}
+</div>`
+}
+}
+
+html+=`
+<div style="padding:10px;background:#ef4444;color:white;margin:5px;border-radius:10px;cursor:pointer"
+onclick="slotPopup.style.display='none'">
+ยกเลิก
+</div>
+`
+
+slotPopup.innerHTML = html
+slotPopup.style.display = "block"
+}
+
+/* 🔥 กำหนดทีม */
+function setSlot(i,slot){
+DATA[i].slot = slot
+saveAll()
+localStorage.setItem("teamSlot", JSON.stringify(DATA))
+slotPopup.style.display = "none"
+render()
+updateAll()
+}
+
+<!-- ช่องการกรอกสกอร์ -->
+function createStaticRows(){
+const body=document.getElementById("matchBody");
+body.innerHTML="";
+
+matchData.forEach((m,i)=>{
+
+let row="<tr>";
+
+row += `<td class="round-col">${i+1}</td>`;
+
+row+=`
+<td id="m-h-${i}" style="font-weight:bold"></td>
+<td>VS</td>
+<td id="m-g-${i}" style="font-weight:bold"></td>
+<td style="background:${m.c}">
+<input id="sh-${i}" type="number" class="score-input" oninput="updateAll();saveData()"> :
+<input id="sg-${i}" type="number" class="score-input" oninput="updateAll();saveData()">
+</td></tr>`;
+
+body.innerHTML+=row;
+
+});
+
+}
+
+function updateAll(){
+
+// 🔥 ใช้ Team 1–6 เป็น base เท่านั้น
+let teams = [
+"Team 1",
+"Team 2",
+"Team 3",
+"Team 4",
+"Team 5",
+"Team 6"
+]
+
+// 🔥 ถ้ามี slot → override
+DATA.forEach(t=>{
+if(t.slot){
+teams[t.slot - 1] = t.name
+}
+})
+
+let stats=teams.map(name=>({name,p:[],s:[],tp:0,ts:0}));
+
+matchData.forEach((m,i)=>{
+
+let home=document.getElementById(`m-h-${i}`);
+let guest=document.getElementById(`m-g-${i}`);
+
+if(home) home.innerText=teams[m.h];
+if(guest) guest.innerText=teams[m.g];
+
+if(home) home.classList.remove("match-winner");
+if(guest) guest.classList.remove("match-winner");
+
+let vh=document.getElementById(`sh-${i}`)?.value;
+let vg=document.getElementById(`sg-${i}`)?.value;
+
+if(vh!=="" && vg!==""){
+
+let sH=parseInt(vh);
+let sG=parseInt(vg);
+
+if(sH>sG && home) home.classList.add("match-winner");
+if(sG>sH && guest) guest.classList.add("match-winner");
+
+stats[m.h].s.push({v:sH,c:m.c});
+stats[m.g].s.push({v:sG,c:m.c});
+
+stats[m.h].ts+=sH;
+stats[m.g].ts+=sG;
+
+let pH=sH>sG?3:(sH<sG?0:1);
+let pG=sG>sH?3:(sG<sH?0:1);
+
+stats[m.h].p.push({v:pH,c:m.c});
+stats[m.g].p.push({v:pG,c:m.c});
+
+stats[m.h].tp+=pH;
+stats[m.g].tp+=pG;
+
+}
+
+});
+
+// 🔥 สรุปคะแนนกลับมา
+drawSummary("pointBody",stats,"p","tp");
+drawSummary("scoreBody",stats,"s","ts");
+
+// 🔥 finals
+let sorted=[...stats].sort((a,b)=>b.tp-a.tp||b.ts-a.ts);
+
+document.getElementById("f1h_name").innerText=sorted[0]?.name || "-";
+document.getElementById("f1g_name").innerText=sorted[1]?.name || "-";
+
+document.getElementById("f3h_name").innerText=sorted[2]?.name || "-";
+document.getElementById("f3g_name").innerText=sorted[3]?.name || "-";
+
+document.getElementById("f5h_name").innerText=sorted[4]?.name || "-";
+document.getElementById("f5g_name").innerText=sorted[5]?.name || "-";
+
+updateFinals();
+
+}
+
+
+function updateFinals(){
+
+const finals=[1,3,5];
+
+finals.forEach(f=>{
+
+const h_score=parseInt(document.getElementById(`f${f}h_score`).value);
+const g_score=parseInt(document.getElementById(`f${f}g_score`).value);
+
+const h=document.getElementById(`f${f}h_name`);
+const g=document.getElementById(`f${f}g_name`);
+
+h.classList.remove("final-winner");
+g.classList.remove("final-winner");
+
+if(!isNaN(h_score)&&!isNaN(g_score)){
+
+if(h_score>g_score)h.classList.add("final-winner");
+else if(g_score>h_score)g.classList.add("final-winner");
+
+}
+
+});
+
+saveData();
+
+}
+
+function drawSummary(id,stats,key,tKey){
+
+const body=document.getElementById(id);
+body.innerHTML="";
+
+stats.forEach(s=>{
+
+let row=`<tr><td style="text-align:left;font-weight:bold;padding-left:5px;">${s.name}</td>`;
+
+for(let i=0;i<5;i++)
+row+=`<td style="background:${s[key][i]?.c||'#fff'}">${s[key][i]?.v??''}</td>`;
+
+row+=`<td style="font-weight:bold;background:#f0fdf4">${s[tKey]}</td></tr>`;
+
+body.innerHTML+=row;
+
+});
+
+}
+
+
+
+
+function saveData(){
+
+let data={};
+
+document.querySelectorAll("input").forEach(el=>{
+data[el.id]=el.value;
+});
+
+localStorage.setItem("basketballData",JSON.stringify(data));
+
+}
+
+function loadData(){
+
+let data=localStorage.getItem("basketballData");
+if(!data)return;
+
+data=JSON.parse(data);
+
+Object.keys(data).forEach(id=>{
+let el=document.getElementById(id);
+if(el)el.value=data[id];
+});
+
+}
+
+function exportImage(){
+
+html2canvas(document.getElementById("capture-area"),{
+scale:3,              // 🔥 เพิ่มความคม (2-4 แนะนำ)
+useCORS:true
+}).then(canvas=>{
+
+const link=document.createElement("a");
+
+link.download="tournament_summary.png";
+link.href=canvas.toDataURL("image/png",1.0);
+link.click();
+
+});
+
+}
+
+function resetData(){
+
+if(confirm("ล้างข้อมูลทั้งหมด?")){
+
+localStorage.removeItem("basketballData");
+localStorage.removeItem("attendanceChecks");
+localStorage.removeItem("teamSlot");   // 🔥 ลบ slot ทีม
+
+
+let player=document.getElementById("playerInput");
+if(player) player.value="";
+
+let attend=document.getElementById("attendance");
+if(attend) attend.innerHTML="";
+
+location.reload();
+
+}
+
+}
+
+
+
+
+</script>
+</body>
+</html>
